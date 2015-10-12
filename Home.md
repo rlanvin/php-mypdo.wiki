@@ -39,4 +39,28 @@ Most methods are chainable, for example you can write `$dbh->disconnect()->conne
 
 ## Nested transactions
 
-The class supports nested transactions transparently. Internally it uses MySQL's `SAVEPOINT`.
+The class supports nested transactions transparently, you don't have to do anything.
+
+Internally it uses MySQL's `SAVEPOINT`.
+
+## Hidden password
+
+By default, if an error occurs during the connection, PDO outputs the password in the stack trace like:
+
+    PHP Fatal error:  Uncaught exception 'PDOException' with message 'SQLSTATE[HY000] [1045] Access denied for user 'user'@'localhost' (using password: YES)' in /data/www/your/file.php
+    Stack trace:
+    #0 /data/www/your/file.php(42): PDO->__construct('mysql:host=loca...', 'user', 'my_password')
+
+This is extremely unsecure. Even if `display_errors` is turned off, the password might still end up in a log file, or elsewhere. To prevent with this behavior, you can pass the password to `MyPDO::construct` in an array. For example:
+
+```php
+$dbh = new MyPDO('mysql:host=localhost;dbname=foobar', 'user', ['my_password']);
+```
+
+This will effectively replace the password in the stack trace with the keyword `Array`. For example:
+
+    PHP Fatal error:  Uncaught exception 'PDOException' with message 'SQLSTATE[HY000] [1045] Access denied for user 'user'@'localhost' (using password: YES)' in /data/www/your/file.php
+    Stack trace:
+    #0 /data/www/your/file.php(42): MyPDO->__construct('mysql:host=loca...', 'user', Array)
+
+While not perfect, this workaround is better than having the password showed in clear text.
