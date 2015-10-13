@@ -17,10 +17,10 @@ Notes:
 * The class keeps track of any `USE` statement, so the upon reconnection, the right database will be selected.
 * Automatic reconnection works for prepared statements as well (either real or simulated by PDO), has long as the `MyPDOStatement` class is used (default).
 
-It is possible to disabled automatic reconnection feature by setting `autoreconnect` in the constructor options. Example:
+It is possible to disable automatic reconnection feature by setting `autoreconnect` in the constructor options. Note that options specific to MySQL are set in a fifth parameter, distinct from PDO's options. Example:
 
 ```php
-$dbh = new MyPDO($dsn, $user, $password, array(
+$dbh = new MyPDO($dsn, $user, $password, array(), array(
     'autoreconnect' => false
 ));
 ```
